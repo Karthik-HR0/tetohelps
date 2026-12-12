@@ -1,0 +1,1698 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TetoHelps — Field Co-Pilot</title>
+
+  <!-- Fonts: Inter + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Required CDN Dependencies -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
+            mono: ["JetBrains Mono", "ui-monospace", "SFMono-Regular", "monospace"],
+          },
+          colors: {
+            teto: {
+              bg: "#120D12",
+              surface: "#1A131A",
+              glass: "#211721",
+              border: "#3A2536",
+              crimson: "#E11D48",
+              coral: "#F43F5E",
+              rose: "#FB7185",
+              pink: "#FDA4AF",
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    :root {
+      --teto-bg: #120d12;
+      --teto-surface: #1a131a;
+      --teto-glass: #211721;
+      --teto-border: #3a2536;
+      --parallax-accent: #fb7185;
+      --parallax-accent-strong: #e11d48;
+      --parallax-accent-soft: #fda4af;
+      --parallax-accent-bg: rgba(244, 63, 94, 0.14);
+      --parallax-accent-border: rgba(251, 113, 133, 0.42);
+    }
+
+    body[data-accent="cyan"] {
+      --parallax-accent: #22d3ee;
+      --parallax-accent-strong: #06b6d4;
+      --parallax-accent-soft: #67e8f9;
+      --parallax-accent-bg: rgba(34, 211, 238, 0.14);
+      --parallax-accent-border: rgba(34, 211, 238, 0.42);
+    }
+    body[data-accent="emerald"] {
+      --parallax-accent: #34d399;
+      --parallax-accent-strong: #10b981;
+      --parallax-accent-soft: #6ee7b7;
+      --parallax-accent-bg: rgba(52, 211, 153, 0.14);
+      --parallax-accent-border: rgba(52, 211, 153, 0.42);
+    }
+    body[data-accent="violet"] {
+      --parallax-accent: #a78bfa;
+      --parallax-accent-strong: #8b5cf6;
+      --parallax-accent-soft: #c4b5fd;
+      --parallax-accent-bg: rgba(167, 139, 250, 0.14);
+      --parallax-accent-border: rgba(167, 139, 250, 0.42);
+    }
+    body[data-accent="amber"] {
+      --parallax-accent: #fbbf24;
+      --parallax-accent-strong: #f59e0b;
+      --parallax-accent-soft: #fde68a;
+      --parallax-accent-bg: rgba(251, 191, 36, 0.14);
+      --parallax-accent-border: rgba(251, 191, 36, 0.42);
+    }
+
+    body {
+      background-color: var(--teto-bg);
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(225, 29, 72, 0.12), transparent 36%),
+        radial-gradient(circle at 88% 100%, rgba(244, 63, 94, 0.08), transparent 40%);
+      font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+    }
+
+    /* TetoHelps Frosted Glass Panels */
+    .teto-panel {
+      background: rgba(33, 23, 33, 0.88);
+      border: 1px solid var(--teto-border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 12px 32px -14px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(253, 164, 175, 0.05);
+    }
+
+    .teto-subsurface {
+      background: rgba(26, 19, 26, 0.92);
+      border-color: var(--teto-border);
+    }
+
+    /* TetoHelps Markdown Typography */
+    .markdown-body {
+      color: #f3e8ee;
+      font-size: 0.93rem;
+      line-height: 1.62;
+      word-break: break-word;
+    }
+    .markdown-body h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: #fff1f2;
+      border-bottom: 1px solid #3a2536;
+      padding-bottom: 0.45rem;
+      margin: 0 0 1rem;
+      letter-spacing: -0.015em;
+    }
+    .markdown-body h2 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--parallax-accent-soft);
+      margin: 1.2rem 0 0.55rem;
+      padding-bottom: 0.25rem;
+      border-bottom: 1px solid #3a2536;
+    }
+    .markdown-body h3 {
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: #fce7f3;
+      margin: 1rem 0 0.4rem;
+    }
+    .markdown-body p {
+      margin: 0.5rem 0;
+    }
+    .markdown-body ul,
+    .markdown-body ol {
+      margin: 0.45rem 0 0.75rem 1.2rem;
+    }
+    .markdown-body ul {
+      list-style-type: disc;
+    }
+    .markdown-body ol {
+      list-style-type: decimal;
+    }
+    .markdown-body li {
+      margin: 0.28rem 0;
+    }
+    .markdown-body code {
+      background: #140d14;
+      border: 1px solid #3a2536;
+      color: #fda4af;
+      padding: 0.1rem 0.36rem;
+      border-radius: 0.35rem;
+      font-size: 0.84em;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+    }
+    .markdown-body pre {
+      background: #100a10;
+      border: 1px solid #3a2536;
+      border-radius: 0.55rem;
+      padding: 0.85rem;
+      overflow-x: auto;
+      margin: 0.75rem 0;
+    }
+    .markdown-body pre code {
+      background: transparent;
+      border: 0;
+      padding: 0;
+      color: #f3e8ee;
+    }
+    .markdown-body blockquote {
+      border-left: 3px solid #f43f5e;
+      background: rgba(244, 63, 94, 0.1);
+      padding: 0.45rem 0.8rem;
+      margin: 0.75rem 0;
+      color: #fecdd3;
+      border-radius: 0 0.45rem 0.45rem 0;
+    }
+    .markdown-body table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.85rem 0;
+      font-size: 0.86rem;
+    }
+    .markdown-body th,
+    .markdown-body td {
+      border: 1px solid #3a2536;
+      padding: 0.45rem 0.65rem;
+      text-align: left;
+    }
+    .markdown-body th {
+      background: #1a131a;
+      color: #ffe4e6;
+      font-weight: 600;
+    }
+    .markdown-body a {
+      color: #fb7185;
+      text-decoration: underline;
+    }
+    .markdown-body img {
+      display: block;
+      max-width: 100%;
+      max-height: 280px;
+      object-fit: contain;
+      border-radius: 0.65rem;
+      border: 1px solid #3a2536;
+      background: #100a10;
+      padding: 0.25rem;
+      margin: 0.75rem 0;
+      box-shadow: 0 10px 25px -10px rgba(0, 0, 0, 0.8);
+    }
+
+    /* Collapsible Rendered Sections (Smooth Height/Chevron) */
+    .md-section {
+      margin: 0.85rem 0;
+      border: 1px solid #3a2536;
+      border-radius: 0.75rem;
+      background: rgba(26, 19, 26, 0.72);
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .md-section:hover {
+      border-color: rgba(251, 113, 133, 0.35);
+    }
+    .md-section-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.6rem 0.9rem;
+      background: linear-gradient(90deg, rgba(225, 29, 72, 0.09), rgba(33, 23, 33, 0.85));
+      border: 0;
+      border-bottom: 1px solid #3a2536;
+      color: var(--parallax-accent-soft);
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+    .md-section-toggle:hover {
+      background: linear-gradient(90deg, rgba(225, 29, 72, 0.16), rgba(45, 30, 44, 0.9));
+    }
+    .md-section.is-collapsed .md-section-toggle {
+      border-bottom-color: transparent;
+    }
+    .md-section-collapse-wrap {
+      display: grid;
+      grid-template-rows: 1fr;
+      transition: grid-template-rows 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+      opacity: 1;
+    }
+    .md-section.is-collapsed .md-section-collapse-wrap {
+      grid-template-rows: 0fr;
+      opacity: 0;
+    }
+    .md-section-body {
+      overflow: hidden;
+      padding: 0.65rem 0.9rem 0.75rem;
+      transition: padding 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .md-section.is-collapsed .md-section-body {
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+    .md-section-body > *:first-child {
+      margin-top: 0;
+    }
+    .md-section-body > *:last-child {
+      margin-bottom: 0;
+    }
+    .md-chevron {
+      width: 1rem;
+      height: 1rem;
+      flex-shrink: 0;
+      color: #fda4af;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .md-section.is-collapsed .md-chevron {
+      transform: rotate(-90deg);
+    }
+
+    /* Goal & Context Rose Checkmarks + Components Pill Tags */
+    .teto-check-list {
+      list-style: none !important;
+      margin-left: 0 !important;
+      padding-left: 0 !important;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .teto-check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+      margin: 0 !important;
+      color: #f5e6ee;
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+    .teto-check-icon {
+      width: 1rem;
+      height: 1rem;
+      flex-shrink: 0;
+      margin-top: 0.14rem;
+      color: var(--parallax-accent);
+    }
+    .teto-pill-grid {
+      list-style: none !important;
+      margin-left: 0 !important;
+      padding-left: 0 !important;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    .teto-component-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin: 0 !important;
+      padding: 0.34rem 0.65rem;
+      border-radius: 0.55rem;
+      border: 1px solid #3a2536;
+      background: rgba(18, 13, 18, 0.85);
+      color: #f3e8ee;
+      font-size: 0.78rem;
+      font-weight: 500;
+      transition: border-color 0.16s ease, transform 0.16s ease, background-color 0.16s ease;
+    }
+    .teto-component-pill:hover {
+      border-color: var(--parallax-accent-border);
+      background: rgba(244, 63, 94, 0.1);
+      transform: translateY(-1px);
+    }
+
+    .md-snapshot-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 0.65rem;
+      margin-top: 0.25rem;
+    }
+    .md-snapshot-card {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid #3a2536;
+      border-radius: 0.6rem;
+      background: #120d12;
+      overflow: hidden;
+      cursor: pointer;
+      transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .md-snapshot-card:hover {
+      border-color: var(--parallax-accent-border);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px -10px rgba(244, 63, 94, 0.35);
+    }
+    .markdown-body .md-snapshot-card img {
+      width: 100%;
+      height: 104px;
+      max-height: none;
+      object-fit: cover;
+      border: 0;
+      border-radius: 0;
+      padding: 0;
+      margin: 0;
+      box-shadow: none;
+      background: #1a131a;
+    }
+    .md-snapshot-caption {
+      padding: 0.38rem 0.5rem;
+      font-size: 0.72rem;
+      line-height: 1.25;
+      color: #f3d5de;
+      border-top: 1px solid #3a2536;
+    }
+
+    .terminal-pw-ring {
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.65);
+      border-color: rgba(245, 158, 11, 0.85) !important;
+    }
+
+    /* Animations & Micro-Interactions */
+    @keyframes memoryFlash {
+      0% {
+        box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.65);
+        transform: scale(1.04);
+      }
+      100% {
+        box-shadow: 0 0 0 10px rgba(244, 63, 94, 0);
+        transform: scale(1);
+      }
+    }
+    .memory-synced-flash {
+      animation: memoryFlash 0.9s ease-out;
+    }
+
+    @keyframes msgSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .anim-msg {
+      animation: msgSlideIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes panelFade {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .anim-panel {
+      animation: panelFade 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes reticlePulse {
+      0%, 100% {
+        opacity: 0.45;
+        transform: scale(1);
+      }
+      50% {
+        opacity: 0.9;
+        transform: scale(1.015);
+      }
+    }
+    .teto-reticle {
+      animation: reticlePulse 3.2s ease-in-out infinite;
+    }
+
+    @keyframes waveIdle {
+      0%, 100% { transform: scaleY(0.32); opacity: 0.45; }
+      50% { transform: scaleY(0.68); opacity: 0.78; }
+    }
+    @keyframes waveLive {
+      0%, 100% { transform: scaleY(0.28); }
+      50% { transform: scaleY(1); }
+    }
+    .teto-wave-bar {
+      width: 2.5px;
+      height: 15px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, #fda4af, #e11d48);
+      transform-origin: center;
+      transform: scaleY(0.35);
+      opacity: 0.45;
+      transition: opacity 0.2s ease;
+    }
+    .teto-wave.is-listening .teto-wave-bar {
+      animation: waveIdle 1.6s ease-in-out infinite;
+    }
+    .teto-wave.is-active .teto-wave-bar {
+      opacity: 1;
+      animation: waveLive 0.55s ease-in-out infinite;
+    }
+    .teto-wave-bar:nth-child(2) { animation-delay: 0.12s; }
+    .teto-wave-bar:nth-child(3) { animation-delay: 0.24s; }
+    .teto-wave-bar:nth-child(4) { animation-delay: 0.36s; }
+    .teto-wave-bar:nth-child(5) { animation-delay: 0.18s; }
+
+    button {
+      transition: transform 0.12s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease, color 0.18s ease;
+    }
+    button:active {
+      transform: scale(0.97);
+    }
+
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: #4a2e45 transparent;
+    }
+    *::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    *::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    *::-webkit-scrollbar-thumb {
+      background-color: #4a2e45;
+      border-radius: 9999px;
+    }
+    *::-webkit-scrollbar-thumb:hover {
+      background-color: #fb7185;
+    }
+
+    body.density-compact .markdown-body {
+      font-size: 0.86rem;
+      line-height: 1.5;
+    }
+    body.density-compact .md-section {
+      margin: 0.5rem 0;
+    }
+    body.density-compact .md-section-toggle {
+      padding: 0.38rem 0.65rem;
+      font-size: 0.88rem;
+    }
+    body.density-compact .md-section-body {
+      padding: 0.4rem 0.65rem 0.5rem;
+    }
+    body.density-compact #desktop-transcript-list,
+    body.density-compact #terminal-log {
+      padding: 0.55rem;
+      gap: 0.45rem;
+    }
+  </style>
+
+  <script defer src="/static/media.js"></script>
+  <script defer src="/static/app.js"></script>
+</head>
+<body class="bg-[#120D12] text-[#F8EEF3] min-h-screen lg:h-screen lg:overflow-hidden flex flex-col antialiased selection:bg-[#E11D48]/35 selection:text-white">
+
+  <!-- Shared Top Header Bar -->
+  <header class="shrink-0 z-30 border-b border-[#3A2536] bg-[#1A131A]/95 backdrop-blur-md px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 shadow-lg">
+    <!-- Header Left: Brand + Status -->
+    <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-[#E11D48] to-[#FB7185] text-white font-extrabold text-sm tracking-tight shadow-[0_0_16px_-3px_rgba(244,63,94,0.65)]">T</span>
+        <span class="font-bold tracking-tight text-sm sm:text-base text-white">Teto<span class="text-[#FB7185]">Helps</span></span>
+      </div>
+
+      <span id="env-pill" class="px-2 py-0.5 rounded-full font-mono text-[10px] font-semibold uppercase tracking-wider border border-[#3A2536] bg-[#211721] text-[#FDA4AF]">
+        DEV
+      </span>
+
+      <div id="presence-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border border-[#3A2536] bg-[#120D12]/80 text-[#B99AB0]">
+        <span id="presence-dot" class="h-2 w-2 rounded-full bg-[#7A5B72]"></span>
+        <span id="presence-text" class="truncate">No Phone Sensor</span>
+      </div>
+
+      <span id="ws-reconnect-pill" class="hidden items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium border border-amber-500/40 bg-amber-500/10 text-amber-300">
+        <span class="h-1.5 w-1.5 rounded-full bg-amber-400 animate-ping"></span>
+        Reconnecting...
+      </span>
+    </div>
+
+    <!-- Header Center & Right -->
+    <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+      <label for="project-select" class="sr-only">Active Project</label>
+      <select
+        id="project-select"
+        class="max-w-[165px] sm:max-w-[220px] rounded-lg border border-[#3A2536] bg-[#120D12] px-2.5 py-1.5 text-xs sm:text-sm font-medium text-[#FCE7F3] focus:border-[#FB7185] focus:outline-none"
+      >
+        <option value="default-workspace">Project: TetoHelps</option>
+      </select>
+
+      <button
+        id="open-api-keys-btn"
+        type="button"
+        class="rounded-lg border border-[#F43F5E]/40 bg-[#E11D48]/15 hover:bg-[#E11D48]/25 px-2.5 py-1.5 text-xs sm:text-sm font-medium text-[#FDA4AF] transition"
+      >
+        API Keys
+      </button>
+
+      <button
+        id="mode-toggle-btn"
+        type="button"
+        class="rounded-lg border border-[#3A2536] bg-[#211721] hover:border-[#FB7185]/50 hover:text-white px-2.5 py-1.5 text-xs sm:text-sm font-medium text-[#F3D5DE] transition"
+      >
+        Sensor View
+      </button>
+
+      <button
+        id="open-settings-btn"
+        type="button"
+        title="Settings"
+        aria-label="Open Settings"
+        class="inline-flex items-center gap-1.5 rounded-lg border border-[#3A2536] bg-[#211721] hover:border-[#FB7185]/50 hover:text-white px-2.5 py-1.5 text-xs sm:text-sm font-medium text-[#F3D5DE] transition"
+      >
+        <svg class="w-4 h-4 text-[#FDA4AF]" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M7.84 1.804A1 1 0 018.82 1h2.36a1 1 0 01.98.804l.331 1.652a6.993 6.993 0 011.929 1.115l1.598-.54a1 1 0 011.186.447l1.18 2.044a1 1 0 01-.205 1.251l-1.267 1.113a7.047 7.047 0 010 2.228l1.267 1.113a1 1 0 01.206 1.25l-1.18 2.045a1 1 0 01-1.187.447l-1.598-.54a6.993 6.993 0 01-1.929 1.115l-.33 1.652a1 1 0 01-.98.804H8.82a1 1 0 01-.98-.804l-.331-1.652a6.993 6.993 0 01-1.929-1.115l-1.598.54a1 1 0 01-1.186-.447l-1.18-2.044a1 1 0 01.205-1.251l1.267-1.114a7.05 7.05 0 010-2.227L1.821 7.773a1 1 0 01-.206-1.25l1.18-2.045a1 1 0 011.187-.447l1.598.54A6.993 6.993 0 017.51 3.456l.33-1.652zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd" />
+        </svg>
+        <span class="hidden sm:inline">Settings</span>
+      </button>
+
+      <!-- Desktop-Only Header Actions -->
+      <div id="desktop-header-actions" class="hidden items-center gap-1.5 sm:gap-2">
+        <button
+          id="open-qr-btn"
+          type="button"
+          class="rounded-lg border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 px-2.5 py-1.5 text-xs sm:text-sm font-medium text-emerald-300 transition"
+        >
+          Pair Phone (QR)
+        </button>
+        <button
+          id="open-new-project-btn"
+          type="button"
+          class="rounded-lg border border-[#3A2536] bg-[#211721] hover:border-[#FB7185]/50 px-2.5 py-1.5 text-xs sm:text-sm font-medium text-[#FCE7F3] transition"
+        >
+          + New Project
+        </button>
+        <button
+          id="import-md-btn"
+          type="button"
+          class="rounded-lg border border-[#3A2536] bg-[#211721] hover:border-[#FB7185]/50 px-2.5 py-1.5 text-xs sm:text-sm font-medium text-[#FCE7F3] transition"
+        >
+          Import .md
+        </button>
+        <input id="import-md-input" type="file" accept=".md,.markdown" class="hidden" />
+        <span
+          class="hidden xl:inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#FB7185]/45 bg-gradient-to-br from-[#3A2536] to-[#1A131A] text-[11px] font-bold text-[#FDA4AF] select-none"
+          title="Operator"
+        >
+          OP
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast / Error Notification Stack -->
+  <div id="toast-container" class="fixed top-16 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <!-- MODE A: MOBILE SENSOR MODE (PHONE HUD) -->
+  <main id="sensor-view" class="hidden flex-1 flex-col max-w-2xl w-full mx-auto px-3 py-3 gap-3 pb-6 anim-panel">
+    <!-- Camera Viewfinder Card -->
+    <section class="teto-panel rounded-xl overflow-hidden">
+      <div class="relative aspect-[4/3] w-full bg-[#0E090E] flex items-center justify-center overflow-hidden">
+        <video id="sensor-video" class="w-full h-full object-cover" playsinline muted autoplay></video>
+        <img id="sensor-snap-preview" alt="Captured sensor frame" class="hidden w-full h-full object-contain bg-[#0E090E]" />
+
+        <!-- Subtle Teto Rose HUD Brackets -->
+        <div class="pointer-events-none absolute inset-4 teto-reticle">
+          <span class="absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-[#FB7185]/60 rounded-tl"></span>
+          <span class="absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2 border-[#FB7185]/60 rounded-tr"></span>
+          <span class="absolute bottom-0 left-0 w-4 h-4 border-b-2 border-l-2 border-[#FB7185]/60 rounded-bl"></span>
+          <span class="absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-[#FB7185]/60 rounded-br"></span>
+        </div>
+
+        <!-- Permission / Non-HTTPS Camera Fallback Overlay -->
+        <div id="sensor-camera-fallback" class="hidden absolute inset-0 bg-[#120D12]/92 p-5 flex flex-col items-center justify-center text-center gap-3">
+          <p id="sensor-camera-error-msg" class="text-sm text-amber-300 max-w-sm">
+            Live camera stream unavailable. Use Native Snap or retry camera permission.
+          </p>
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <button
+              id="sensor-retry-cam-btn"
+              type="button"
+              class="rounded-lg border border-[#3A2536] bg-[#211721] hover:border-[#FB7185]/50 px-3 py-2 text-xs font-semibold text-[#FCE7F3]"
+            >
+              Retry Camera
+            </button>
+            <label
+              for="sensor-native-snap-input"
+              class="cursor-pointer rounded-lg border border-[#F43F5E]/50 bg-[#E11D48]/20 hover:bg-[#E11D48]/30 px-3 py-2 text-xs font-semibold text-[#FDA4AF]"
+            >
+              Native Snap Photo
+            </label>
+          </div>
+        </div>
+
+        <!-- Floating Top-Right Viewfinder Controls -->
+        <div class="absolute top-2.5 right-2.5 flex flex-wrap items-center justify-end gap-1.5 z-10">
+          <button
+            id="sensor-flip-cam-btn"
+            type="button"
+            class="rounded-lg border border-[#3A2536] bg-[#120D12]/80 backdrop-blur px-2.5 py-1.5 text-xs font-semibold text-[#FCE7F3] hover:border-[#FB7185]/60"
+          >
+            Cam: Rear
+          </button>
+          <button
+            id="sensor-live-sync-btn"
+            type="button"
+            class="rounded-lg border border-emerald-500/50 bg-emerald-950/80 backdrop-blur px-2.5 py-1.5 text-xs font-semibold text-emerald-300"
+          >
+            Live Feed: ON
+          </button>
+          <label
+            for="sensor-native-snap-input"
+            class="cursor-pointer rounded-lg border border-[#3A2536] bg-[#120D12]/80 backdrop-blur px-2.5 py-1.5 text-xs font-semibold text-[#FDA4AF] hover:border-[#FB7185]/60"
+          >
+            Snap
+          </label>
+        </div>
+
+        <input
+          id="sensor-native-snap-input"
+          type="file"
+          accept="image/*"
+          capture="environment"
+          class="hidden"
+        />
+      </div>
+
+      <!-- Quick Pin Frame Action Strip -->
+      <div class="px-3 py-2 border-t border-[#3A2536] flex items-center justify-between gap-2 bg-[#1A131A]/95">
+        <span id="sensor-frame-meta" class="text-xs font-mono text-[#B99AB0] truncate">Waiting for camera frame...</span>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button
+            id="sensor-gen-image-btn"
+            type="button"
+            class="rounded-lg border border-[#FB7185]/40 bg-[#FB7185]/15 hover:bg-[#FB7185]/25 px-2.5 py-1.5 text-xs font-semibold text-[#FDA4AF] transition"
+          >
+            Gen Guide
+          </button>
+          <button
+            id="sensor-pin-frame-btn"
+            type="button"
+            class="rounded-lg border border-[#F43F5E]/50 bg-[#E11D48]/20 hover:bg-[#E11D48]/30 px-3 py-1.5 text-xs font-semibold text-[#FECDD3] transition"
+          >
+            Pin Frame
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Active Warnings Banner (Auto-Parsed from ## Warnings & Quirks) -->
+    <section
+      id="sensor-warnings-banner"
+      class="hidden rounded-xl border border-amber-500/60 bg-amber-950/65 px-3.5 py-2.5 text-amber-200 shadow"
+    >
+      <div class="flex items-center justify-between gap-2 mb-1">
+        <span class="text-xs font-bold uppercase tracking-wider text-amber-300">Active Warnings &amp; Quirks</span>
+        <button
+          id="sensor-clear-warnings-btn"
+          type="button"
+          class="rounded border border-amber-400/45 bg-amber-500/15 hover:bg-amber-500/30 px-2 py-0.5 text-[10px] font-semibold text-amber-100 transition"
+        >
+          Clear
+        </button>
+      </div>
+      <ul id="sensor-warnings-list" class="list-disc pl-4 text-xs sm:text-sm space-y-1"></ul>
+    </section>
+
+    <!-- Latest AI Response + Collapsible Latest Pinned Reference Card -->
+    <section class="teto-panel rounded-xl p-3.5 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-[#FDA4AF]">TetoHelps Co-Pilot</h2>
+        <div class="flex items-center gap-2">
+          <span id="sensor-status-indicator" class="hidden inline-flex items-center gap-1.5 text-xs font-medium text-[#FDA4AF]">
+            <span id="sensor-status-dot" class="h-2 w-2 rounded-full bg-[#FB7185] animate-pulse"></span>
+            <span id="sensor-status-text">Thinking...</span>
+          </span>
+          <button
+            id="sensor-interrupt-btn"
+            type="button"
+            class="hidden rounded-md border border-[#E11D48]/60 bg-[#E11D48]/20 hover:bg-[#E11D48]/35 px-2 py-0.5 text-[11px] font-semibold text-[#FECDD3] transition"
+          >
+            Stop
+          </button>
+        </div>
+      </div>
+
+      <p id="sensor-latest-reply" class="text-base sm:text-lg leading-relaxed text-[#FFF1F2] whitespace-pre-wrap">
+        Ready. Point the camera at your workspace and ask a question by voice or text.
+      </p>
+
+      <details id="sensor-latest-snapshot-card" class="hidden rounded-lg border border-[#3A2536] bg-[#120D12]/80 p-2.5">
+        <summary class="cursor-pointer text-xs font-semibold text-[#FDA4AF] select-none">
+          Latest Pinned Reference: <span id="sensor-snapshot-label" class="text-[#E2C9D6] font-normal">Snapshot</span>
+        </summary>
+        <div class="mt-2">
+          <img id="sensor-snapshot-img" alt="Latest pinned snapshot" class="w-full max-h-48 object-contain rounded border border-[#3A2536] bg-[#0E090E]" />
+        </div>
+      </details>
+    </section>
+
+    <!-- Thumb-Friendly Bottom Action Dock -->
+    <section class="mt-auto teto-panel rounded-xl p-3 space-y-2.5 shadow-xl">
+      <p id="sensor-interim-caption" class="hidden text-xs italic text-[#FDA4AF] bg-[#120D12] border border-[#3A2536] rounded-lg px-2.5 py-1.5"></p>
+
+      <div class="flex items-center gap-2">
+        <button
+          id="sensor-mic-btn"
+          type="button"
+          class="flex-1 rounded-xl border border-[#F43F5E]/50 bg-[#E11D48]/20 hover:bg-[#E11D48]/30 py-3 px-4 text-sm font-bold text-[#FFE4E6] flex items-center justify-center gap-2 transition active:scale-[0.99]"
+        >
+          <span id="sensor-mic-dot" class="h-2.5 w-2.5 rounded-full bg-[#FB7185]"></span>
+          <span id="sensor-mic-label">Tap to Speak</span>
+        </button>
+
+        <div id="sensor-audio-wave" class="teto-wave flex items-center gap-[3px] px-1.5" aria-hidden="true">
+          <span class="teto-wave-bar"></span>
+          <span class="teto-wave-bar"></span>
+          <span class="teto-wave-bar"></span>
+          <span class="teto-wave-bar"></span>
+          <span class="teto-wave-bar"></span>
+        </div>
+
+        <button
+          id="sensor-vad-btn"
+          type="button"
+          class="shrink-0 rounded-xl border border-[#3A2536] bg-[#1A131A] hover:border-[#FB7185]/45 py-3 px-3 text-xs font-semibold text-[#E2C9D6] transition"
+          title="Hands-free speech detection"
+        >
+          Auto Mic: OFF
+        </button>
+
+        <button
+          id="sensor-tts-btn"
+          type="button"
+          class="shrink-0 rounded-xl border border-[#F43F5E]/40 bg-[#E11D48]/15 py-3 px-3.5 text-xs font-semibold text-[#FDA4AF] transition"
+        >
+          TTS: ON
+        </button>
+      </div>
+
+      <form id="sensor-query-form" class="flex items-center gap-2">
+        <input
+          id="sensor-query-input"
+          type="text"
+          placeholder="Ask TetoHelps (Enter to send)..."
+          class="flex-1 rounded-xl border border-[#3A2536] bg-[#120D12] px-3 py-2.5 text-sm text-[#FFF1F2] placeholder-[#7A5B72] focus:border-[#FB7185] focus:outline-none"
+        />
+        <button
+          type="submit"
+          class="rounded-xl bg-gradient-to-r from-[#E11D48] to-[#F43F5E] hover:from-[#F43F5E] hover:to-[#FB7185] text-white font-bold px-4 py-2.5 text-sm shadow-[0_6px_18px_-4px_rgba(225,29,72,0.55)] transition"
+        >
+          Send
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <!-- MODE B: DESKTOP WORKBENCH MODE (16:9 Viewport-Locked, Independent Scroll Modules) -->
+  <main id="desktop-view" class="hidden flex-1 min-h-0 grid-cols-1 lg:grid-cols-12 gap-3 p-3 max-w-[177.78vh] w-full mx-auto lg:overflow-hidden anim-panel">
+    <!-- Left Column (lg:col-span-5): Live Feed & Transcript -->
+    <section class="lg:col-span-5 flex flex-col gap-3 min-h-0 overflow-hidden">
+      <!-- Camera Monitor Card -->
+      <div class="teto-panel rounded-xl overflow-hidden shrink-0">
+        <div class="px-3 py-2 border-b border-[#3A2536] flex items-center justify-between gap-2 bg-[#1A131A]/85">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#F3D5DE]">Live Camera Monitor</span>
+            <span id="desktop-mirror-badge" class="hidden inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#E11D48]/20 border border-[#F43F5E]/50 text-[#FDA4AF]">
+              <span class="h-1.5 w-1.5 rounded-full bg-[#FB7185] animate-ping"></span>
+              MIRRORING PHONE
+            </span>
+            <span id="desktop-local-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#FB7185]/15 border border-[#FB7185]/40 text-[#FDA4AF]">
+              LOCAL WEBCAM
+            </span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
+            <select
+              id="desktop-video-display"
+              title="Choose which video feed(s) to display"
+              class="rounded-lg border border-[#3A2536] bg-[#120D12] px-2 py-1 text-[11px] font-medium text-[#FDA4AF] focus:border-[#FB7185] focus:outline-none"
+            >
+              <option value="auto">View: Auto</option>
+              <option value="phone">View: Phone</option>
+              <option value="webcam">View: Webcam</option>
+              <option value="screen">View: Screen</option>
+              <option value="split">View: Split</option>
+            </select>
+            <button
+              id="desktop-screen-btn"
+              type="button"
+              class="rounded-lg border border-[#3A2536] bg-[#1A131A] hover:border-[#FB7185]/50 px-2 py-1 text-[11px] font-medium text-[#E2C9D6] transition"
+              title="Share screen/window so Teto can auto-snip it"
+            >
+              Share Screen
+            </button>
+            <button
+              id="desktop-cam-source-btn"
+              type="button"
+              class="rounded-lg border border-[#3A2536] bg-[#1A131A] hover:border-[#FB7185]/50 px-2 py-1 text-[11px] font-medium text-[#E2C9D6] transition"
+              title="Choose which camera Teto analyzes when both are active"
+            >
+              AI Cam: Auto
+            </button>
+            <button
+              id="desktop-webcam-btn"
+              type="button"
+              class="rounded-lg border border-[#3A2536] bg-[#1A131A] hover:border-[#FB7185]/50 px-2 py-1 text-[11px] font-medium text-[#FCE7F3] transition"
+            >
+              Use Local Webcam
+            </button>
+          </div>
+        </div>
+
+        <div id="desktop-monitor-stage" class="w-full bg-[#0E090E] flex items-center justify-center overflow-hidden">
+          <div id="desktop-monitor-viewport" class="relative aspect-video max-h-[34vh] w-full bg-[#0E090E] flex items-center justify-center overflow-hidden transition-all duration-300">
+            <video id="desktop-remote-video" class="hidden w-full h-full object-contain transition-transform duration-300" playsinline autoplay muted></video>
+            <img id="desktop-feed-img" alt="Live camera feed" class="hidden w-full h-full object-contain transition-transform duration-300" />
+            <video id="desktop-local-video" class="hidden w-full h-full object-cover transition-transform duration-300" playsinline muted autoplay></video>
+            <video id="desktop-screen-video" class="hidden w-full h-full object-contain transition-transform duration-300" playsinline muted autoplay></video>
+
+            <!-- Rose-Tinted CV Reticle / Animated Corner Brackets Overlay -->
+            <div class="pointer-events-none absolute inset-3 teto-reticle">
+              <span class="absolute top-0 left-0 w-5 h-5 border-t-2 border-l-2 border-[#FB7185]/55 rounded-tl-sm"></span>
+              <span class="absolute top-0 right-0 w-5 h-5 border-t-2 border-r-2 border-[#FB7185]/55 rounded-tr-sm"></span>
+              <span class="absolute bottom-0 left-0 w-5 h-5 border-b-2 border-l-2 border-[#FB7185]/55 rounded-bl-sm"></span>
+              <span class="absolute bottom-0 right-0 w-5 h-5 border-b-2 border-r-2 border-[#FB7185]/55 rounded-br-sm"></span>
+              <div class="absolute inset-[18%] border border-dashed border-[#FB7185]/20 rounded-md"></div>
+            </div>
+
+            <!-- Top-Left Resolution / Orientation Pill -->
+            <div id="desktop-cam-res-pill" class="hidden pointer-events-none absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-[#120D12]/80 border border-[#3A2536] font-mono text-[10px] text-[#FDA4AF] backdrop-blur-sm">
+              LIVE · STREAM
+            </div>
+
+            <!-- Top-Right Video Controls (Fit / Rotate) -->
+            <div class="absolute top-2.5 right-2.5 flex items-center gap-1 z-20">
+              <button
+                id="desktop-cam-fit-btn"
+                type="button"
+                title="Toggle Fit (Contain) vs Fill (Cover)"
+                class="rounded-md border border-[#3A2536] bg-[#120D12]/80 hover:border-[#FB7185]/60 px-2 py-0.5 font-mono text-[10px] text-[#E2C9D6] backdrop-blur-sm transition"
+              >
+                Fit
+              </button>
+              <button
+                id="desktop-cam-rotate-btn"
+                type="button"
+                title="Rotate video display 90°"
+                class="rounded-md border border-[#3A2536] bg-[#120D12]/80 hover:border-[#FB7185]/60 px-2 py-0.5 font-mono text-[10px] text-[#FDA4AF] backdrop-blur-sm transition"
+              >
+                0°
+              </button>
+            </div>
+
+            <div id="desktop-feed-empty" class="text-center px-4 z-10">
+              <p class="text-sm text-[#D6B8C8]">No camera feed active.</p>
+              <p class="text-xs text-[#8D6E84] mt-1">Click <span class="text-emerald-300">Pair Phone (QR)</span> or <span class="text-[#FDA4AF]">Use Local Webcam</span>.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="px-3 py-2 border-t border-[#3A2536] flex items-center justify-between gap-2 bg-[#1A131A]/85">
+          <span id="desktop-frame-meta" class="text-xs font-mono text-[#B99AB0] truncate">No frame cached yet</span>
+          <button
+            id="desktop-pin-frame-btn"
+            type="button"
+            class="shrink-0 rounded-lg border border-[#F43F5E]/45 bg-[#E11D48]/18 hover:bg-[#E11D48]/30 px-3 py-1.5 text-xs font-semibold text-[#FDA4AF] transition"
+          >
+            Pin Current Frame
+          </button>
+        </div>
+      </div>
+
+      <!-- Full Rolling Transcript -->
+      <div class="flex-1 min-h-0 teto-panel rounded-xl flex flex-col overflow-hidden">
+        <div class="px-3 py-2 border-b border-[#3A2536] flex items-center justify-between gap-2 shrink-0 bg-[#1A131A]/85">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-[#F3D5DE]">Session Transcript</span>
+          <div class="flex items-center gap-2">
+            <span id="desktop-status-indicator" class="hidden inline-flex items-center gap-1.5 text-xs font-medium text-[#FDA4AF]">
+              <span id="desktop-status-dot" class="h-2 w-2 rounded-full bg-[#FB7185] animate-pulse"></span>
+              <span id="desktop-status-text">Thinking...</span>
+            </span>
+            <button
+              id="desktop-interrupt-btn"
+              type="button"
+              class="hidden rounded-md border border-[#E11D48]/60 bg-[#E11D48]/20 hover:bg-[#E11D48]/35 px-2 py-0.5 text-[11px] font-semibold text-[#FECDD3] transition"
+              title="Stop agent and listen (Esc)"
+            >
+              Stop
+            </button>
+            <button
+              id="desktop-gen-image-btn"
+              type="button"
+              class="rounded-md border border-[#FB7185]/40 bg-[#FB7185]/15 hover:bg-[#FB7185]/25 px-2 py-0.5 text-[11px] font-semibold text-[#FDA4AF] transition"
+              title="Generate a visual diagram or guide image"
+            >
+              Gen Image
+            </button>
+          </div>
+        </div>
+
+        <div id="desktop-transcript-list" class="flex-1 min-h-0 overflow-y-auto p-3 space-y-3 text-sm">
+          <p class="text-xs text-[#8D6E84] text-center py-6">Conversation turns from both Phone Sensor and Desktop appear here.</p>
+        </div>
+
+        <!-- Desktop Input Bar -->
+        <div class="p-2.5 border-t border-[#3A2536] bg-[#160F16]/90 space-y-2 shrink-0">
+          <p id="desktop-interim-caption" class="hidden text-xs italic text-[#FDA4AF] px-1"></p>
+          <form id="desktop-query-form" class="flex items-center gap-1.5 sm:gap-2">
+            <input
+              id="desktop-query-input"
+              type="text"
+              placeholder="Ask TetoHelps (Enter to send)..."
+              class="flex-1 min-w-0 rounded-lg border border-[#3A2536] bg-[#120D12] px-3 py-2 text-sm text-[#FFF1F2] placeholder-[#7A5B72] focus:border-[#FB7185] focus:outline-none"
+            />
+            <div id="desktop-audio-wave" class="teto-wave hidden sm:flex items-center gap-[3px] px-1" aria-hidden="true">
+              <span class="teto-wave-bar"></span>
+              <span class="teto-wave-bar"></span>
+              <span class="teto-wave-bar"></span>
+              <span class="teto-wave-bar"></span>
+              <span class="teto-wave-bar"></span>
+            </div>
+            <button
+              id="desktop-mic-btn"
+              type="button"
+              class="shrink-0 rounded-lg border border-[#3A2536] bg-[#211721] hover:border-[#FB7185]/50 px-2.5 py-2 text-xs font-semibold text-[#FCE7F3] transition"
+            >
+              Mic
+            </button>
+            <button
+              id="desktop-vad-btn"
+              type="button"
+              class="shrink-0 rounded-lg border border-[#3A2536] bg-[#211721] hover:border-[#FB7185]/50 px-2.5 py-2 text-xs font-semibold text-[#E2C9D6] transition"
+              title="Hands-free speech detection"
+            >
+              Auto Mic: OFF
+            </button>
+            <button
+              id="desktop-tts-btn"
+              type="button"
+              class="shrink-0 rounded-lg border border-[#F43F5E]/40 bg-[#E11D48]/15 px-2.5 py-2 text-xs font-semibold text-[#FDA4AF] transition"
+            >
+              TTS: ON
+            </button>
+            <button
+              type="submit"
+              class="shrink-0 rounded-lg bg-gradient-to-r from-[#E11D48] to-[#F43F5E] hover:from-[#F43F5E] hover:to-[#FB7185] text-white font-bold px-3.5 py-2 text-sm shadow-[0_6px_18px_-4px_rgba(225,29,72,0.55)] transition"
+            >
+              Send
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column (lg:col-span-7): Live Project Memory + Always-Visible Terminal Split -->
+    <div class="lg:col-span-7 flex flex-col gap-3 min-h-0 overflow-hidden">
+      <section id="desktop-memory-pane" class="relative flex-1 min-h-0 teto-panel rounded-xl flex flex-col overflow-hidden">
+        <!-- Drag-and-Drop .md Import Overlay -->
+        <div
+          id="desktop-drop-overlay"
+          class="hidden absolute inset-0 z-20 bg-[#120D12]/92 border-2 border-dashed border-[#FB7185] rounded-xl flex-col items-center justify-center text-center p-6 pointer-events-none"
+        >
+          <p class="text-lg font-bold text-[#FDA4AF]">Drop .md Project File to Import &amp; Resume</p>
+          <p class="text-xs text-[#B99AB0] mt-1">Uploads Markdown memory and generates an instant TetoHelps briefing.</p>
+        </div>
+
+        <!-- Memory Toolbar -->
+        <div class="px-3 py-2 border-b border-[#3A2536] flex flex-wrap items-center justify-between gap-2 shrink-0 bg-[#1A131A]/90">
+          <div class="flex items-center gap-2 min-w-0">
+            <code id="memory-file-badge" class="font-mono text-xs px-2.5 py-1 rounded-md bg-[#120D12] border border-[#3A2536] text-[#F3D5DE] truncate">
+              projects/teto-helps.md
+            </code>
+            <span
+              id="memory-synced-badge"
+              class="hidden px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#E11D48]/20 border border-[#FB7185]/45 text-[#FDA4AF]"
+            >
+              Memory Synced
+            </span>
+          </div>
+
+          <!-- Tabs + Actions -->
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <div class="inline-flex rounded-lg border border-[#3A2536] bg-[#120D12] p-0.5 text-xs">
+              <button id="tab-rendered" type="button" class="px-2.5 py-1 rounded-md font-medium bg-[#E11D48]/25 text-[#FDA4AF]">Rendered</button>
+              <button id="tab-raw" type="button" class="px-2.5 py-1 rounded-md font-medium text-[#B99AB0] hover:text-white">Raw MD</button>
+              <button id="tab-edit" type="button" class="px-2.5 py-1 rounded-md font-medium text-[#B99AB0] hover:text-white">Edit</button>
+            </div>
+
+            <button
+              id="export-md-btn"
+              type="button"
+              class="rounded-lg border border-[#3A2536] bg-[#211721] hover:border-[#FB7185]/50 px-2.5 py-1.5 text-xs font-medium text-[#FCE7F3] transition"
+            >
+              Export MD
+            </button>
+            <button
+              id="checkpoint-btn"
+              type="button"
+              class="rounded-lg border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 px-2.5 py-1.5 text-xs font-medium text-emerald-300 transition"
+            >
+              Save Checkpoint
+            </button>
+            <button
+              id="reset-session-btn"
+              type="button"
+              class="rounded-lg border border-[#F43F5E]/40 bg-[#E11D48]/12 hover:bg-[#E11D48]/22 px-2.5 py-1.5 text-xs font-medium text-[#FDA4AF] transition"
+            >
+              Reset Session [Keep Memory]
+            </button>
+          </div>
+        </div>
+
+        <!-- Rendered View -->
+        <div id="panel-rendered" class="flex-1 min-h-0 overflow-y-auto p-3 sm:p-4">
+          <div class="flex items-center justify-end gap-1.5 mb-2">
+            <button
+              id="md-collapse-all-btn"
+              type="button"
+              class="rounded border border-[#3A2536] bg-[#1A131A] hover:border-[#FB7185]/45 px-2 py-0.5 text-[11px] font-medium text-[#B99AB0] hover:text-white"
+            >
+              Minimize All
+            </button>
+            <button
+              id="md-expand-all-btn"
+              type="button"
+              class="rounded border border-[#3A2536] bg-[#1A131A] hover:border-[#FB7185]/45 px-2 py-0.5 text-[11px] font-medium text-[#B99AB0] hover:text-white"
+            >
+              Expand All
+            </button>
+          </div>
+          <div id="markdown-rendered" class="markdown-body"></div>
+        </div>
+
+        <!-- Raw View -->
+        <div id="panel-raw" class="hidden flex-1 min-h-0 overflow-y-auto p-4 bg-[#120D12]/70">
+          <pre id="markdown-raw" class="text-xs sm:text-sm font-mono text-[#E2C9D6] whitespace-pre-wrap leading-relaxed"></pre>
+        </div>
+
+        <!-- Edit View with Dirty-Edit Protection -->
+        <div id="panel-edit" class="hidden flex-1 flex-col min-h-0 p-3 gap-2.5 bg-[#120D12]/55">
+          <div
+            id="dirty-conflict-banner"
+            class="hidden rounded-lg border border-amber-500/60 bg-amber-950/75 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-200"
+          >
+            <span>Background memory updated while editing</span>
+            <div class="flex items-center gap-2">
+              <button
+                id="conflict-load-latest-btn"
+                type="button"
+                class="rounded border border-amber-400/50 bg-amber-500/20 hover:bg-amber-500/30 px-2.5 py-1 font-semibold text-amber-100"
+              >
+                Load Latest
+              </button>
+              <button
+                id="conflict-overwrite-btn"
+                type="button"
+                class="rounded border border-[#FB7185]/50 bg-[#E11D48]/25 hover:bg-[#E11D48]/35 px-2.5 py-1 font-semibold text-[#FFE4E6]"
+              >
+                Save Changes to Overwrite
+              </button>
+            </div>
+          </div>
+
+          <textarea
+            id="markdown-editor"
+            spellcheck="false"
+            class="flex-1 w-full rounded-lg border border-[#3A2536] bg-[#120D12] p-3 font-mono text-xs sm:text-sm text-[#FFF1F2] focus:border-[#FB7185] focus:outline-none resize-none leading-relaxed"
+          ></textarea>
+
+          <div class="flex items-center justify-between gap-2 shrink-0">
+            <span id="editor-dirty-status" class="text-xs text-[#B99AB0]">No unsaved changes</span>
+            <div class="flex items-center gap-2">
+              <button
+                id="cancel-edit-btn"
+                type="button"
+                class="rounded-lg border border-[#3A2536] bg-[#211721] hover:border-[#FB7185]/45 px-3 py-1.5 text-xs font-medium text-[#FCE7F3]"
+              >
+                Cancel
+              </button>
+              <button
+                id="save-md-btn"
+                type="button"
+                class="rounded-lg bg-gradient-to-r from-[#E11D48] to-[#F43F5E] hover:from-[#F43F5E] hover:to-[#FB7185] text-white px-3.5 py-1.5 text-xs font-bold"
+              >
+                Save Changes
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Always-Visible Dynamic Interactive PTY Terminal -->
+      <section id="desktop-terminal-pane" class="h-[36%] min-h-[185px] shrink-0 teto-panel rounded-xl flex flex-col overflow-hidden transition-all duration-200">
+        <div class="px-3 py-2 border-b border-[#3A2536] bg-[#1A131A]/95 flex items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="font-mono text-xs font-bold uppercase tracking-wider text-[#F3D5DE]">Workbench Terminal</span>
+            <span id="terminal-status-pill" class="px-2 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase tracking-wider border border-[#F43F5E]/40 bg-[#E11D48]/15 text-[#FDA4AF]">
+              IDLE
+            </span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button
+              id="terminal-ctrlc-btn"
+              type="button"
+              class="hidden rounded border border-[#E11D48]/60 bg-[#E11D48]/20 hover:bg-[#E11D48]/35 px-2 py-1 text-[11px] font-semibold text-[#FECDD3]"
+            >
+              Ctrl+C
+            </button>
+            <button
+              id="terminal-clear-btn"
+              type="button"
+              class="rounded border border-[#3A2536] bg-[#211721] hover:border-[#FB7185]/45 px-2 py-1 text-[11px] font-medium text-[#E2C9D6]"
+            >
+              Clear
+            </button>
+            <button
+              id="terminal-toggle-btn"
+              type="button"
+              class="rounded border border-[#3A2536] bg-[#211721] hover:border-[#FB7185]/45 px-2 py-1 text-[11px] font-medium text-[#E2C9D6]"
+            >
+              Expand
+            </button>
+          </div>
+        </div>
+
+        <!-- Terminal Sub-Tabs (Terminal 1 | Logs | System) -->
+        <div class="px-3 border-b border-[#3A2536] bg-[#160F16]/85 flex items-center gap-3 text-[11px] shrink-0">
+          <button id="terminal-tab-pty" type="button" data-terminal-tab="pty" class="py-1.5 font-semibold border-b-2 border-[#F43F5E] text-[#FDA4AF]">
+            Terminal 1
+          </button>
+          <button id="terminal-tab-logs" type="button" data-terminal-tab="logs" class="py-1.5 font-medium border-b-2 border-transparent text-[#8D6E84] hover:text-[#F3D5DE]">
+            Logs
+          </button>
+          <button id="terminal-tab-system" type="button" data-terminal-tab="system" class="py-1.5 font-medium border-b-2 border-transparent text-[#8D6E84] hover:text-[#F3D5DE]">
+            System
+          </button>
+        </div>
+
+        <div id="terminal-pending-area" class="hidden border-b border-amber-500/40 bg-amber-950/25 p-2.5 space-y-2 max-h-40 overflow-y-auto shrink-0"></div>
+
+        <div id="terminal-log" class="flex-1 min-h-0 overflow-y-auto p-3 font-mono text-xs space-y-2.5 text-[#F3E8ee] bg-[#100A10]/85">
+          <p class="text-[#8D6E84] text-center py-4">Live agentic PTY terminal ready. Commands, installs, and sudo prompts stream here.</p>
+        </div>
+
+        <div id="terminal-logs-view" class="hidden flex-1 min-h-0 overflow-y-auto p-3 font-mono text-xs space-y-1.5 text-[#E2C9D6] bg-[#100A10]/85"></div>
+        <div id="terminal-system-view" class="hidden flex-1 min-h-0 overflow-y-auto p-3 font-mono text-xs space-y-2 text-[#E2C9D6] bg-[#100A10]/85">
+          <p class="text-[#B99AB0]">Loading runtime system status...</p>
+        </div>
+
+        <form id="terminal-cmd-form" class="p-2 border-t border-[#3A2536] bg-[#1A131A]/90 flex items-center gap-2 shrink-0">
+          <span id="terminal-prompt-char" class="font-mono text-xs font-bold text-[#FB7185] pl-1">$</span>
+          <input
+            id="terminal-cmd-input"
+            type="text"
+            autocomplete="off"
+            placeholder="Run command (e.g. lsusb, cmatrix, sudo pacman -S ...)..."
+            class="flex-1 rounded-lg border border-[#3A2536] bg-[#120D12] px-3 py-1.5 font-mono text-xs text-[#FFF1F2] placeholder-[#7A5B72] focus:border-[#FB7185] focus:outline-none"
+          />
+          <button
+            type="submit"
+            class="rounded-lg bg-gradient-to-r from-[#E11D48] to-[#F43F5E] hover:from-[#F43F5E] hover:to-[#FB7185] text-white font-bold px-3.5 py-1.5 text-xs shadow-[0_4px_14px_-4px_rgba(225,29,72,0.55)]"
+          >
+            Send
+          </button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <!-- MODAL: QR PAIRING -->
+  <div id="qr-modal" class="hidden fixed inset-0 z-40 bg-[#0B070B]/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md teto-panel rounded-2xl p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-[#FFF1F2]">Pair Phone Sensor</h3>
+        <button data-close-modal="qr-modal" type="button" class="text-[#B99AB0] hover:text-white text-sm px-2 py-1">Close</button>
+      </div>
+
+      <div class="flex justify-center">
+        <div id="qr-code-container" class="p-3 bg-white rounded-xl min-h-[244px] min-w-[244px] flex items-center justify-center text-slate-900 text-xs">
+          Loading LAN info...
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <input
+          id="qr-url-text"
+          type="text"
+          readonly
+          class="flex-1 rounded-lg border border-[#3A2536] bg-[#120D12] px-2.5 py-1.5 text-xs font-mono text-[#FCE7F3]"
+        />
+        <button
+          id="qr-copy-btn"
+          type="button"
+          class="rounded-lg border border-[#F43F5E]/45 bg-[#E11D48]/18 hover:bg-[#E11D48]/30 px-3 py-1.5 text-xs font-semibold text-[#FDA4AF]"
+        >
+          Copy
+        </button>
+      </div>
+
+      <p class="text-xs text-[#B99AB0] leading-relaxed">
+        Ensure phone is on the same Wi-Fi/hotspot. If using HTTPS, accept the local self-signed certificate prompt once in your mobile browser.
+      </p>
+    </div>
+  </div>
+
+  <!-- MODAL: SNAPSHOT LIGHTBOX -->
+  <div id="snapshot-lightbox-modal" class="hidden fixed inset-0 z-50 bg-[#0B070B]/90 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="relative max-w-4xl w-full teto-panel rounded-2xl p-3 space-y-2 shadow-2xl">
+      <div class="flex items-center justify-between gap-2 px-1">
+        <span id="lightbox-title" class="text-xs sm:text-sm font-semibold text-[#FCE7F3] truncate">Snapshot</span>
+        <button data-close-modal="snapshot-lightbox-modal" type="button" class="text-[#E2C9D6] hover:text-white text-xs font-semibold px-2.5 py-1 rounded border border-[#3A2536] bg-[#1A131A]">Close</button>
+      </div>
+      <div class="flex items-center justify-center bg-[#100A10] rounded-xl overflow-hidden max-h-[80vh]">
+        <img id="lightbox-img" alt="Snapshot Preview" class="max-h-[78vh] w-auto object-contain" />
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: NEW PROJECT -->
+  <div id="new-project-modal" class="hidden fixed inset-0 z-40 bg-[#0B070B]/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <form id="new-project-form" class="w-full max-w-md teto-panel rounded-2xl p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-[#FFF1F2]">New Project</h3>
+        <button data-close-modal="new-project-modal" type="button" class="text-[#B99AB0] hover:text-white text-sm px-2 py-1">Close</button>
+      </div>
+
+      <div class="space-y-1.5">
+        <label for="new-project-name" class="block text-xs font-semibold text-[#F3D5DE]">Project Name</label>
+        <input
+          id="new-project-name"
+          type="text"
+          required
+          maxlength="80"
+          placeholder="e.g., ESP32 Sensor Node"
+          class="w-full rounded-lg border border-[#3A2536] bg-[#120D12] px-3 py-2 text-sm text-[#FFF1F2] focus:border-[#FB7185] focus:outline-none"
+        />
+      </div>
+
+      <div class="space-y-1.5">
+        <label for="new-project-template" class="block text-xs font-semibold text-[#F3D5DE]">Template</label>
+        <select
+          id="new-project-template"
+          class="w-full rounded-lg border border-[#3A2536] bg-[#120D12] px-3 py-2 text-sm text-[#FFF1F2] focus:border-[#FB7185] focus:outline-none"
+        >
+          <option value="hardware" selected>Hardware / Electronics Workbench</option>
+          <option value="general">General Field Workspace</option>
+        </select>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-1">
+        <button data-close-modal="new-project-modal" type="button" class="rounded-lg border border-[#3A2536] bg-[#1A131A] px-3.5 py-2 text-xs font-medium text-[#E2C9D6]">
+          Cancel
+        </button>
+        <button type="submit" class="rounded-lg bg-gradient-to-r from-[#E11D48] to-[#F43F5E] hover:from-[#F43F5E] hover:to-[#FB7185] text-white px-4 py-2 text-xs font-bold">
+          Create Project
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- MODAL: PIN FRAME LABEL -->
+  <div id="pin-frame-modal" class="hidden fixed inset-0 z-40 bg-[#0B070B]/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <form id="pin-frame-form" class="w-full max-w-md teto-panel rounded-2xl p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-[#FFF1F2]">Pin Visual Snapshot</h3>
+        <button data-close-modal="pin-frame-modal" type="button" class="text-[#B99AB0] hover:text-white text-sm px-2 py-1">Close</button>
+      </div>
+
+      <div class="space-y-1.5">
+        <label for="pin-frame-label" class="block text-xs font-semibold text-[#F3D5DE]">Snapshot Label</label>
+        <input
+          id="pin-frame-label"
+          type="text"
+          maxlength="100"
+          placeholder="Workspace snapshot"
+          class="w-full rounded-lg border border-[#3A2536] bg-[#120D12] px-3 py-2 text-sm text-[#FFF1F2] focus:border-[#FB7185] focus:outline-none"
+        />
+      </div>
+
+      <div class="flex justify-end gap-2">
+        <button data-close-modal="pin-frame-modal" type="button" class="rounded-lg border border-[#3A2536] bg-[#1A131A] px-3.5 py-2 text-xs font-medium text-[#E2C9D6]">
+          Cancel
+        </button>
+        <button type="submit" class="rounded-lg bg-gradient-to-r from-[#E11D48] to-[#F43F5E] hover:from-[#F43F5E] hover:to-[#FB7185] text-white px-4 py-2 text-xs font-bold">
+          Pin Frame
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- MODAL: CONFIRM RESET SESSION -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-40 bg-[#0B070B]/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md teto-panel rounded-2xl p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-[#FDA4AF]">Reset Active Session?</h3>
+        <button data-close-modal="reset-modal" type="button" class="text-[#B99AB0] hover:text-white text-sm px-2 py-1">Close</button>
+      </div>
+      <p class="text-sm text-[#E2C9D6] leading-relaxed">
+        This clears the live conversation transcript and active frame cache, while <strong>preserving</strong> your Markdown memory file and pinned snapshots.
+      </p>
+      <div class="flex justify-end gap-2">
+        <button data-close-modal="reset-modal" type="button" class="rounded-lg border border-[#3A2536] bg-[#1A131A] px-3.5 py-2 text-xs font-medium text-[#E2C9D6]">
+          Cancel
+        </button>
+        <button id="confirm-reset-btn" type="button" class="rounded-lg bg-gradient-to-r from-[#E11D48] to-[#F43F5E] hover:from-[#F43F5E] hover:to-[#FB7185] text-white px-4 py-2 text-xs font-bold">
+          Reset Session
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: UNIFIED SETTINGS -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-40 bg-[#0B070B]/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl teto-panel rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
+      <div class="px-5 py-3.5 border-b border-[#3A2536] flex items-center justify-between gap-2 bg-[#1A131A]/95">
+        <div class="flex items-center gap-2">
+          <svg class="w-4 h-4 text-[#FB7185]" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" d="M7.84 1.804A1 1 0 018.82 1h2.36a1 1 0 01.98.804l.331 1.652a6.993 6.993 0 011.929 1.115l1.598-.54a1 1 0 011.186.447l1.18 2.044a1 1 0 01-.205 1.251l-1.267 1.113a7.047 7.047 0 010 2.228l1.267 1.113a1 1 0 01.206 1.25l-1.18 2.045a1 1 0 01-1.187.447l-1.598-.54a6.993 6.993 0 01-1.929 1.115l-.33 1.652a1 1 0 01-.98.804H8.82a1 1 0 01-.98-.804l-.331-1.652a6.993 6.993 0 01-1.929-1.115l-1.598.54a1 1 0 01-1.186-.447l-1.18-2.044a1 1 0 01.205-1.251l1.267-1.114a7.05 7.05 0 010-2.227L1.821 7.773a1 1 0 01-.206-1.25l1.18-2.045a1 1 0 011.187-.447l1.598.54A6.993 6.993 0 017.51 3.456l.33-1.652zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd" />
+          </svg>
+          <h3 class="text-base font-bold text-[#FFF1F2]">TetoHelps Settings</h3>
+        </div>
+        <button data-close-modal="settings-modal" type="button" class="text-[#E2C9D6] hover:text-white text-xs font-semibold px-2.5 py-1 rounded border border-[#3A2536] bg-[#211721]">Close</button>
+      </div>
+
+      <!-- Settings Tabs -->
+      <div class="px-5 pt-2.5 border-b border-[#3A2536] bg-[#160F16]/75 flex items-center gap-1.5 overflow-x-auto shrink-0">
+        <button id="settings-tab-permissions" type="button" data-settings-tab="permissions" class="px-3 py-2 text-xs font-semibold border-b-2 border-[#F43F5E] text-[#FDA4AF]">
+          Permissions &amp; Auto-Run
+        </button>
+        <button id="settings-tab-appearance" type="button" data-settings-tab="appearance" class="px-3 py-2 text-xs font-semibold border-b-2 border-transparent text-[#B99AB0] hover:text-white">
+          Appearance
+        </button>
+        <button id="settings-tab-voice" type="button" data-settings-tab="voice" class="px-3 py-2 text-xs font-semibold border-b-2 border-transparent text-[#B99AB0] hover:text-white">
+          Voice &amp; Audio
+        </button>
+        <button id="settings-tab-apikeys" type="button" data-settings-tab="apikeys" class="px-3 py-2 text-xs font-semibold border-b-2 border-transparent text-[#B99AB0] hover:text-white">
+          API Keys &amp; Models
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4">
+        <!-- TAB: PERMISSIONS & AUTO-RUN -->
+        <div id="settings-panel-permissions" class="space-y-3.5">
+          <div class="rounded-xl border border-[#3A2536] bg-[#120D12]/80 p-3.5 flex items-start justify-between gap-4">
+            <div class="space-y-1">
+              <label for="pref-auto-approve" class="block text-sm font-semibold text-[#FFF1F2] cursor-pointer">
+                Auto-Approve Commands (Skip Y/N Prompts)
+              </label>
+              <p class="text-xs text-[#B99AB0] leading-relaxed">
+                Run AI-proposed shell commands, installs, and system terminal launches automatically. Only asks in the Terminal when a <code class="text-amber-300">sudo</code> password is required.
+              </p>
+            </div>
+            <input id="pref-auto-approve" type="checkbox" class="mt-1 h-4 w-4 rounded border-[#3A2536] bg-[#1A131A] accent-[#E11D48] cursor-pointer" />
+          </div>
+
+          <div class="rounded-xl border border-[#3A2536] bg-[#120D12]/80 p-3.5 flex items-start justify-between gap-4">
+            <div class="space-y-1">
+              <label for="pref-confirm-destructive" class="block text-sm font-semibold text-[#FFF1F2] cursor-pointer">
+                Protect Destructive Commands
+              </label>
+              <p class="text-xs text-[#B99AB0] leading-relaxed">
+                Always require manual confirmation for high-risk actions (<code class="text-[#FDA4AF]">rm -rf</code>, <code class="text-[#FDA4AF]">mkfs</code>, <code class="text-[#FDA4AF]">dd</code>, <code class="text-[#FDA4AF]">reboot</code>), even when Auto-Approve is ON.
+              </p>
+            </div>
+            <input id="pref-confirm-destructive" type="checkbox" checked class="mt-1 h-4 w-4 rounded border-[#3A2536] bg-[#1A131A] accent-[#E11D48] cursor-pointer" />
+          </div>
+
+          <div class="rounded-xl border border-[#3A2536] bg-[#120D12]/80 p-3.5 flex items-start justify-between gap-4">
+            <div class="space-y-1">
+              <label for="pref-auto-snip" class="block text-sm font-semibold text-[#FFF1F2] cursor-pointer">
+                Auto Screen-Snip
+              </label>
+              <p class="text-xs text-[#B99AB0] leading-relaxed">
+                Automatically capture your active window or terminal when you ask about code, errors, or what is on screen.
+              </p>
+            </div>
+            <input id="pref-auto-snip" type="checkbox" checked class="mt-1 h-4 w-4 rounded border-[#3A2536] bg-[#1A131A] accent-[#E11D48] cursor-pointer" />
+          </div>
+
+          <p class="text-[11px] text-[#8D6E84]">
+            Note: When Auto-Approve is OFF, press <kbd class="px-1.5 py-0.5 rounded bg-[#211721] text-[#FDA4AF] font-mono">Y</kbd>/<kbd class="px-1.5 py-0.5 rounded bg-[#211721] text-[#FDA4AF] font-mono">N</kbd> or say &ldquo;approve&rdquo;/&ldquo;reject&rdquo; to respond.
+          </p>
+        </div>
+
+        <!-- TAB: APPEARANCE -->
+        <div id="settings-panel-appearance" class="hidden space-y-4">
+          <div class="space-y-2">
+            <span class="block text-xs font-semibold uppercase tracking-wider text-[#B99AB0]">Accent Theme</span>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+              <button type="button" data-accent-choice="rose" class="rounded-lg border border-[#F43F5E]/65 bg-[#E11D48]/20 px-3 py-2 text-xs font-semibold text-[#FDA4AF] flex items-center justify-center gap-2">
+                <span class="h-2.5 w-2.5 rounded-full bg-[#FB7185]"></span> Teto Rose
+              </button>
+              <button type="button" data-accent-choice="cyan" class="rounded-lg border border-[#3A2536] bg-[#120D12] px-3 py-2 text-xs font-semibold text-[#E2C9D6] flex items-center justify-center gap-2">
+                <span class="h-2.5 w-2.5 rounded-full bg-cyan-400"></span> Cyan
+              </button>
+              <button type="button" data-accent-choice="emerald" class="rounded-lg border border-[#3A2536] bg-[#120D12] px-3 py-2 text-xs font-semibold text-[#E2C9D6] flex items-center justify-center gap-2">
+                <span class="h-2.5 w-2.5 rounded-full bg-emerald-400"></span> Emerald
+              </button>
+              <button type="button" data-accent-choice="violet" class="rounded-lg border border-[#3A2536] bg-[#120D12] px-3 py-2 text-xs font-semibold text-[#E2C9D6] flex items-center justify-center gap-2">
+                <span class="h-2.5 w-2.5 rounded-full bg-violet-400"></span> Violet
+              </button>
+              <button type="button" data-accent-choice="amber" class="rounded-lg border border-[#3A2536] bg-[#120D12] px-3 py-2 text-xs font-semibold text-[#E2C9D6] flex items-center justify-center gap-2">
+                <span class="h-2.5 w-2.5 rounded-full bg-amber-400"></span> Amber
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <span class="block text-xs font-semibold uppercase tracking-wider text-[#B99AB0]">Workbench Density</span>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-density-choice="comfortable" class="rounded-lg border border-[#F43F5E]/65 bg-[#E11D48]/20 px-3 py-2 text-xs font-semibold text-[#FDA4AF]">
+                Comfortable
+              </button>
+              <button type="button" data-density-choice="compact" class="rounded-lg border border-[#3A2536] bg-[#120D12] px-3 py-2 text-xs font-semibold text-[#E2C9D6]">
+                Compact (More Content)
+              </button>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-[#3A2536] bg-[#120D12]/80 p-3.5 flex items-center justify-between gap-4">
+            <div class="space-y-0.5">
+              <label for="pref-terminal-expanded" class="block text-sm font-semibold text-[#FFF1F2] cursor-pointer">
+                Expanded Workbench Terminal
+              </label>
+              <p class="text-xs text-[#B99AB0]">
+                Allocate extra height (58%) to the live PTY terminal split pane.
+              </p>
+            </div>
+            <input id="pref-terminal-expanded" type="checkbox" class="h-4 w-4 rounded border-[#3A2536] bg-[#1A131A] accent-[#E11D48] cursor-pointer" />
+          </div>
+        </div>
+
+        <!-- TAB: VOICE & AUDIO -->
+        <div id="settings-panel-voice" class="hidden space-y-3.5">
+          <div class="rounded-xl border border-[#3A2536] bg-[#120D12]/80 p-3.5 flex items-center justify-between gap-4">
+            <div class="space-y-0.5">
+              <label for="pref-tts-enabled" class="block text-sm font-semibold text-[#FFF1F2] cursor-pointer">
+                Text-to-Speech (TTS Voice Replies)
+              </label>
+              <p class="text-xs text-[#B99AB0]">
+                Read TetoHelps answers aloud automatically.
+              </p>
+            </div>
+            <input id="pref-tts-enabled" type="checkbox" checked class="h-4 w-4 rounded border-[#3A2536] bg-[#1A131A] accent-[#E11D48] cursor-pointer" />
+          </div>
+
+          <div class="rounded-xl border border-[#3A2536] bg-[#120D12]/80 p-3.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="pref-tts-rate" class="text-sm font-semibold text-[#FFF1F2]">TTS Speech Speed</label>
+              <span id="pref-tts-rate-label" class="text-xs font-mono text-[#FDA4AF]">1.05x</span>
+            </div>
+            <input id="pref-tts-rate" type="range" min="0.80" max="1.45" step="0.05" value="1.05" class="w-full accent-[#F43F5E] cursor-pointer" />
+          </div>
+
+          <div class="rounded-xl border border-[#3A2536] bg-[#120D12]/80 p-3.5 flex items-center justify-between gap-4">
+            <div class="space-y-0.5">
+              <label for="pref-vad-enabled" class="block text-sm font-semibold text-[#FFF1F2] cursor-pointer">
+                Hands-Free Auto Mic (Speech Detection)
+              </label>
+              <p class="text-xs text-[#B99AB0]">
+                Automatically start recording when you speak and send when you finish.
+              </p>
+            </div>
+            <input id="pref-vad-enabled" type="checkbox" class="h-4 w-4 rounded border-[#3A2536] bg-[#1A131A] accent-[#E11D48] cursor-pointer" />
+          </div>
+
+          <div class="rounded-xl border border-[#3A2536] bg-[#120D12]/80 p-3.5 space-y-1.5">
+            <label for="pref-tts-voice-preset" class="block text-sm font-semibold text-[#FFF1F2]">Assistant Voice Profile</label>
+            <select id="pref-tts-voice-preset" class="w-full rounded-lg border border-[#3A2536] bg-[#1A131A] px-3 py-2 text-xs sm:text-sm text-[#FFF1F2] focus:border-[#FB7185] focus:outline-none">
+              <option value="natural" selected>Natural (Neural Assistant)</option>
+              <option value="browser">Browser Speech (Offline)</option>
+            </select>
+          </div>
+
+          <div class="rounded-xl border border-[#3A2536] bg-[#120D12]/80 p-3.5 space-y-1.5">
+            <label for="pref-tts-voice-uri" class="block text-sm font-semibold text-[#FFF1F2]">System TTS Voice</label>
+            <select id="pref-tts-voice-uri" class="w-full rounded-lg border border-[#3A2536] bg-[#1A131A] px-3 py-2 text-xs sm:text-sm text-[#FFF1F2] focus:border-[#FB7185] focus:outline-none">
+              <option value="">Auto (Best Match for Profile)</option>
+            </select>
+          </div>
+
+          <div class="rounded-xl border border-[#3A2536] bg-[#120D12]/80 p-3.5 space-y-1.5">
+            <label for="pref-vad-sensitivity" class="block text-sm font-semibold text-[#FFF1F2]">Mic Noise Sensitivity</label>
+            <select id="pref-vad-sensitivity" class="w-full rounded-lg border border-[#3A2536] bg-[#1A131A] px-3 py-2 text-xs sm:text-sm text-[#FFF1F2] focus:border-[#FB7185] focus:outline-none">
+              <option value="quiet">Quiet Room (Sensitive to soft voice)</option>
+              <option value="balanced" selected>Balanced (Default)</option>
+              <option value="noisy">Noisy Environment (Ignore fans &amp; background noise)</option>
+            </select>
+          </div>
+
+          <div class="rounded-xl border border-[#3A2536] bg-[#120D12]/80 p-3.5 space-y-1.5">
+            <label for="pref-vad-barge-mode" class="block text-sm font-semibold text-[#FFF1F2]">Auto Mic While Speaking (Echo Guard)</label>
+            <select id="pref-vad-barge-mode" class="w-full rounded-lg border border-[#3A2536] bg-[#1A131A] px-3 py-2 text-xs sm:text-sm text-[#FFF1F2] focus:border-[#FB7185] focus:outline-none">
+              <option value="safe" selected>Echo-Safe (Reject speaker echo, allow Stop/BTW)</option>
+              <option value="pause">Pause Auto Mic While TetoHelps Speaks</option>
+              <option value="open">Always Open (Headphones Recommended)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- TAB: API KEYS & MODELS -->
+        <div id="settings-panel-apikeys" class="hidden space-y-4">
+          <div class="rounded-xl border border-[#3A2536] bg-[#120D12]/80 p-3 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-[#B99AB0]">Runtime Models &amp; STT</span>
+              <button id="refresh-diagnostics-btn" type="button" class="text-[11px] font-medium text-[#FB7185] hover:underline">Refresh</button>
+            </div>
+            <p id="settings-diagnostics-summary" class="text-xs font-mono text-[#E2C9D6] leading-relaxed">
+              Loading diagnostics...
+            </p>
+          </div>
+
+          <p id="api-keys-status-summary" class="text-xs font-mono rounded-lg border border-[#3A2536] bg-[#120D12] px-3 py-2 text-[#E2C9D6]">
+            Checking backend API key configuration...
+          </p>
+
+          <form id="api-keys-form" class="space-y-3">
+            <div class="space-y-1">
+              <label for="api-keys-mode" class="block text-xs font-semibold text-[#F3D5DE]">App Mode</label>
+              <select
+                id="api-keys-mode"
+                class="w-full rounded-lg border border-[#3A2536] bg-[#120D12] px-3 py-2 text-sm text-[#FFF1F2] focus:border-[#FB7185] focus:outline-none"
+              >
+                <option value="dev">dev (Single key for foreground &amp; background)</option>
+                <option value="live">live (Isolated foreground &amp; background keys)</option>
+              </select>
+            </div>
+
+            <div class="space-y-1">
+              <label for="api-key-single" class="block text-xs font-semibold text-[#F3D5DE]">Primary / Dev API Key</label>
+              <input
+                id="api-key-single"
+                type="password"
+                autocomplete="off"
+                placeholder="AIza... (leave blank to keep current)"
+                class="w-full rounded-lg border border-[#3A2536] bg-[#120D12] px-3 py-2 text-sm text-[#FFF1F2] focus:border-[#FB7185] focus:outline-none"
+              />
+            </div>
+
+            <details class="rounded-lg border border-[#3A2536] bg-[#120D12]/65 p-2.5">
+              <summary class="cursor-pointer text-xs font-semibold text-[#F3D5DE] select-none">
+                Separate Live / 429 Failover Keys (Optional)
+              </summary>
+              <div class="mt-2.5 space-y-2.5">
+                <div class="space-y-1">
+                  <label for="api-key-fg" class="block text-xs text-[#B99AB0]">Foreground Key (GEMINI_KEY_LIVE_FG)</label>
+                  <input
+                    id="api-key-fg"
+                    type="password"
+                    autocomplete="off"
+                    placeholder="Optional override"
+                    class="w-full rounded-lg border border-[#3A2536] bg-[#120D12] px-3 py-1.5 text-xs text-[#FFF1F2] focus:border-[#FB7185] focus:outline-none"
+                  />
+                </div>
+                <div class="space-y-1">
+                  <label for="api-key-bg" class="block text-xs text-[#B99AB0]">Background Key (GEMINI_KEY_LIVE_BG)</label>
+                  <input
+                    id="api-key-bg"
+                    type="password"
+                    autocomplete="off"
+                    placeholder="Optional override"
+                    class="w-full rounded-lg border border-[#3A2536] bg-[#120D12] px-3 py-1.5 text-xs text-[#FFF1F2] focus:border-[#FB7185] focus:outline-none"
+                  />
+                </div>
+                <div class="space-y-1">
+                  <label for="api-key-backup" class="block text-xs text-[#B99AB0]">429 Failover Backup Key (GEMINI_KEY_BACKUP)</label>
+                  <input
+                    id="api-key-backup"
+                    type="password"
+                    autocomplete="off"
+                    placeholder="Separate GCP project key"
+                    class="w-full rounded-lg border border-[#3A2536] bg-[#120D12] px-3 py-1.5 text-xs text-[#FFF1F2] focus:border-[#FB7185] focus:outline-none"
+                  />
+                </div>
+              </div>
+            </details>
+
+            <label class="flex items-center gap-2 text-xs text-[#E2C9D6] cursor-pointer">
+              <input id="api-keys-persist" type="checkbox" checked class="rounded border-[#3A2536] bg-[#120D12] accent-[#E11D48]" />
+              <span>Save to backend <code>.env</code> file</span>
+            </label>
+
+            <div class="flex justify-end gap-2 pt-1">
+              <button type="submit" class="rounded-lg bg-gradient-to-r from-[#E11D48] to-[#F43F5E] hover:from-[#F43F5E] hover:to-[#FB7185] text-white px-4 py-2 text-xs font-bold">
+                Save API Keys
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: GENERATE VISUAL GUIDE IMAGE -->
+  <div id="gen-image-modal" class="hidden fixed inset-0 z-50 bg-[#0B070B]/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md teto-panel rounded-2xl p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-[#FFF1F2]">Generate Visual Guide</h3>
+        <button type="button" data-close-modal="gen-image-modal" class="text-[#B99AB0] hover:text-white text-sm">Close</button>
+      </div>
+      <form id="gen-image-form" class="space-y-3">
+        <div>
+          <label for="gen-image-prompt" class="block text-xs font-medium text-[#F3D5DE] mb-1">What should TetoHelps illustrate?</label>
+          <textarea
+            id="gen-image-prompt"
+            rows="3"
+            required
+            placeholder="e.g. ESP32 GPIO 4 to DHT22 wiring diagram with 10k pull-up resistor and 3.3V power"
+            class="w-full rounded-lg border border-[#3A2536] bg-[#120D12] px-3 py-2 text-sm text-[#FFF1F2] placeholder-[#7A5B72] focus:border-[#FB7185] focus:outline-none"
+          ></textarea>
+        </div>
+        <label class="flex items-center gap-2 text-xs text-[#E2C9D6] cursor-pointer">
+          <input id="gen-image-pin" type="checkbox" class="rounded border-[#3A2536] bg-[#120D12] accent-[#E11D48]" />
+          <span>Also pin into Project Memory</span>
+        </label>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" data-close-modal="gen-image-modal" class="rounded-lg border border-[#3A2536] px-3 py-1.5 text-xs text-[#E2C9D6] hover:bg-[#1A131A]">Cancel</button>
+          <button type="submit" class="rounded-lg bg-gradient-to-r from-[#E11D48] to-[#F43F5E] hover:from-[#F43F5E] hover:to-[#FB7185] text-white font-bold px-4 py-1.5 text-xs">Generate</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</body>
+</html>
